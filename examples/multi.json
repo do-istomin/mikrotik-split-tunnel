@@ -1,0 +1,30 @@
+{
+  "name": "vpn-exit",
+  "tunnel": "wg-out",
+  "inputs": [
+    {
+      "interface": "@LAN",
+      "source": "192.168.88.0/24"
+    },
+    {
+      "interface": "@LAN",
+      "source": "192.168.50.0/24"
+    },
+    {
+      "interface": "wg-users",
+      "source": "192.168.77.0/24"
+    },
+    {
+      "interface": "bridge",
+      "source": "192.168.78.0/24"
+    }
+  ],
+  "nat": "192.168.90.2",
+  "mss": 1360,
+  "exclude": [
+    "203.0.113.8/32",
+    "198.51.100.0/24"
+  ],
+  "allowDefault": false,
+  "fastTrackChecked": false
+}

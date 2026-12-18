@@ -1,0 +1,10 @@
+pbs.twimg.com
+abs.twimg.com
+ton.twimg.com
+p.twimg.com
+cdn.syndication.twimg.com
+pbs-0.twimg.com
+abs-0.twimg.com
+ton-0.twimg.com
+twimg.twitter.map.fastly.net
+dualstack.twimg.twitter.map.fastly.net

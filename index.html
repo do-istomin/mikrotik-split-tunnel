@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Split Tunnel · MikroTik RouterOS 7</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="src/generator.js"></script>
+  <script defer src="src/zip.js"></script>
+  <script defer src="src/ui.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="9" fill="#11584f"/>
+    <path d="M7 16h5c6 0 4-8 9-8h4M12 16c6 0 4 8 9 8h4" fill="none" stroke="#92efd3" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="7" cy="16" r="2.6" fill="white"/><circle cx="24" cy="8" r="2.6" fill="white"/><circle cx="24" cy="24" r="2.6" fill="white"/>
+  </svg>Split Tunnel</strong>
+  <span>RouterOS 7 &nbsp; / &nbsp; IPv4</span>
+</div></header>
+<main class="wrap">
+  <h1>Выборочный выход через WireGuard</h1>
+  <p class="lead">Подготовьте файлы для своего MikroTik. Данные обрабатываются в браузере. Подключение к роутеру и ключи не нужны.</p>
+  <noscript>Включите JavaScript или используйте cli.js.</noscript>
+  <div class="layout">
+    <form id="form" autocomplete="off">
+      <section>
+        <h2><b>1</b> Интерфейсы и сети</h2>
+        <div class="pair">
+          <label>Имя политики<input id="name" value="via-wg" spellcheck="false"></label>
+          <label>Выход WireGuard<input id="tunnel" value="wg-out" spellcheck="false"></label>
+        </div>
+        <label>Входной интерфейс и сеть источника
+          <textarea id="inputs" rows="2" spellcheck="false">bridge 192.168.88.0/24</textarea>
+        </label>
+        <small>Одна пара на строку. Для списка интерфейсов укажите <code>@LAN</code>.</small>
+        <button type="button" class="link" id="multi">Подставить пример с Wi-Fi и двумя VPN</button>
+        <label>Исходящий NAT
+          <select id="nat">
+            <option value="masquerade">Masquerade · адрес интерфейса WG</option>
+            <option value="static">Src-nat · заданный адрес WG</option>
+            <option value="none">Без NAT · есть обратные маршруты</option>
+          </select>
+        </label>
+        <label id="snatLabel" hidden>IPv4 для src-nat<input id="snat" placeholder="192.168.90.2"></label>
+      </section>
+      <section>
+        <h2><b>2</b> Назначения</h2>
+        <label class="tick"><input id="existing" type="checkbox">Использовать готовый адресный список с именем политики</label>
+        <div id="listFields">
+          <label>IPv4, подсети и DNS-имена
+            <textarea id="dest" spellcheck="false" rows="5">ipv4.icanhazip.com</textarea>
+          </label>
+          <div class="actions">
+            <button type="button" class="light" id="open">Добавить из .txt</button>
+            <input id="files" type="file" accept=".txt,text/plain" multiple hidden>
+            <button type="button" class="link" id="clear">Очистить</button>
+          </div>
+          <small>Выберите один или несколько файлов из <code>lists/</code>. Импорт дополняет поле. Общие сети CDN могут затронуть другие сайты.</small>
+        </div>
+        <label>Дополнительные исключения
+          <textarea id="exclude" rows="2" placeholder="203.0.113.8/32" spellcheck="false"></textarea>
+        </label>
+        <small>По одному IPv4 или CIDR на строку. Добавьте публичные адреса своих сервисов и сетей. Частные диапазоны уже исключены.</small>
+      </section>
+      <section>
+        <h2><b>3</b> Параметры маршрутизации</h2>
+        <label>Максимальный TCP MSS (0 отключает правило)
+          <input type="number" min="0" max="8960" id="mss" value="0">
+        </label>
+        <label class="tick"><input type="checkbox" id="default">Разрешить запись 0.0.0.0/0 в списке назначений</label>
+        <label class="tick"><input type="checkbox" id="fast">Я исключил трафик туннеля из FastTrack в обе стороны</label>
+        <small>Без подтверждения активный FastTrack остановит включение политики.</small>
+        <div class="actions">
+          <button type="button" id="config" class="light">Сохранить JSON для CLI</button>
+          <button type="reset" class="link">Сбросить</button>
+        </div>
+      </section>
+    </form>
+    <aside>
+      <section class="summary">
+        <h2>Путь трафика</h2>
+        <div class="path"><span>В списке</span><em></em><code id="path"></code></div>
+        <div class="path muted"><span>Вне списка</span><em></em><code>main</code></div>
+        <div id="count" role="status"></div>
+      </section>
+      <section class="preview">
+        <h2>Скрипты RouterOS</h2>
+        <button type="button" class="download" id="archive">Скачать все скрипты в ZIP</button>
+        <label for="stage" class="small">Просмотр и скачивание по шагам</label>
+        <select id="stage"></select>
+        <p id="description"></p>
+        <pre tabindex="0" id="preview" aria-label="Сценарий RouterOS"></pre>
+        <div class="actions">
+          <button type="button" id="save" class="light">Скачать .rsc</button>
+          <button type="button" id="copy" class="link">Копировать</button>
+        </div>
+        <small id="notice" role="status"></small>
+      </section>
+      <p class="note">Сначала прочитайте README.md. Проверьте копию конфигурации, порядок правил, защиту входящего трафика и доступ к роутеру. Файл 05 отключает политику.</p>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

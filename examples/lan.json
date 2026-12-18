@@ -1,0 +1,15 @@
+{
+  "name": "via-wg",
+  "tunnel": "wg-out",
+  "inputs": [
+    {
+      "interface": "bridge",
+      "source": "192.168.88.0/24"
+    }
+  ],
+  "nat": "masquerade",
+  "mss": 0,
+  "exclude": [],
+  "allowDefault": false,
+  "fastTrackChecked": false
+}

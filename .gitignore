@@ -1,0 +1,15 @@
+/build/
+/local/
+*.rsc
+*.conf
+*.backup
+*.key
+*.pem
+*.env
+*.log
+*.local.*
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
