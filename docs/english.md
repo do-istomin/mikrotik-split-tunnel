@@ -49,3 +49,7 @@ The [original list](../lists/original.txt) has 236 prefixes. The [expanded snaps
 Incoming VPN users need client-side routes to send internet traffic to this router. For example, `AllowedIPs = 0.0.0.0/0` in the client peer typically sends all IPv4 home for selection there. A separate VPN host must preserve source IPs, and the router needs return routes to the VPN subnet. Check that regular WAN NAT includes these sources.
 
 Router-originated traffic and IPv6 are outside this policy. The backup blackhole only handles marked packets if the exit route becomes inactive. A stale handshake can coexist with an active route. This tool does not monitor remote reachability. Automated tests cover generated files and input handling, not RouterOS execution.
+
+## License
+
+The code and documentation are available under the [MIT License](../LICENSE). See the [list notes](../lists/README.md) for address data sources and limitations.
